@@ -1,38 +1,44 @@
+import AppKit
 import SwiftUI
 
-/// The Cadence calendar-dot app mark used in the popover header and brand badge.
+/// Loads the unified Cadence logo mark from the app bundle (`logo-mark.png`).
+enum CadenceLogoAsset {
+    static let markImage: NSImage? = {
+        guard let url = Bundle.main.url(forResource: "logo-mark", withExtension: "png"),
+              let img = NSImage(contentsOf: url) else {
+            return nil
+        }
+        img.isTemplate = true
+        return img
+    }()
+}
+
+/// The unified Cadence recurring-arrows mark used across the app (sidebar, popover, menu bar).
 struct CadenceMark: View {
     var color: Color = CadenceTheme.onPrimary
     var size: CGFloat = 16
     var showAlert: Bool = false
 
     var body: some View {
-        Canvas { ctx, canvasSize in
-            let s = min(canvasSize.width, canvasSize.height) / 20.0
-            let stroke = StrokeStyle(lineWidth: 1.7 * s, lineCap: .round, lineJoin: .round)
-
-            let bodyRect = CGRect(x: 2.5 * s, y: 4.0 * s, width: 15.0 * s, height: 12.5 * s)
-            ctx.stroke(Path(roundedRect: bodyRect, cornerRadius: 3.0 * s), with: .color(color), style: stroke)
-
-            var lines = Path()
-            lines.move(to: CGPoint(x: 6.5 * s, y: 2.5 * s))
-            lines.addLine(to: CGPoint(x: 6.5 * s, y: 5.0 * s))
-            lines.move(to: CGPoint(x: 13.5 * s, y: 2.5 * s))
-            lines.addLine(to: CGPoint(x: 13.5 * s, y: 5.0 * s))
-            lines.move(to: CGPoint(x: 2.5 * s, y: 8.2 * s))
-            lines.addLine(to: CGPoint(x: 17.5 * s, y: 8.2 * s))
-            ctx.stroke(lines, with: .color(color), style: stroke)
+        ZStack(alignment: .topTrailing) {
+            if let nsImg = CadenceLogoAsset.markImage {
+                Image(nsImage: nsImg)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(color)
+                    .frame(width: size, height: size)
+            } else {
+                Image(systemName: "arrow.2.circlepath")
+                    .font(.system(size: size * 0.9, weight: .semibold))
+                    .foregroundStyle(color)
+            }
 
             if showAlert {
-                var bang = Path()
-                bang.move(to: CGPoint(x: 10.0 * s, y: 10.2 * s))
-                bang.addLine(to: CGPoint(x: 10.0 * s, y: 12.6 * s))
-                ctx.stroke(bang, with: .color(color), style: stroke)
-                let dotRect = CGRect(x: 9.15 * s, y: 13.7 * s, width: 1.7 * s, height: 1.7 * s)
-                ctx.fill(Path(ellipseIn: dotRect), with: .color(color))
-            } else {
-                let dotRect = CGRect(x: 8.5 * s, y: 10.7 * s, width: 3.0 * s, height: 3.0 * s)
-                ctx.fill(Path(ellipseIn: dotRect), with: .color(color))
+                Circle()
+                    .fill(CadenceTheme.error)
+                    .frame(width: max(size * 0.34, 5), height: max(size * 0.34, 5))
+                    .offset(x: 2, y: -2)
             }
         }
         .frame(width: size, height: size)

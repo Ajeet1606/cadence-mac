@@ -11,7 +11,7 @@ let package = Package(
         .executableTarget(
             name: "Cadence",
             path: "Sources/Cadence",
-            exclude: ["Resources/Info.plist"],
+            exclude: ["Resources/Info.plist", "Resources/AppIcon.icns", "Resources/logo-mark.png"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI"),

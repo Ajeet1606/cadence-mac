@@ -68,11 +68,15 @@ enum MenuBarStatusRenderer {
             }
 
             let iconOrigin = NSPoint(x: hPad, y: (rect.height - iconSize) / 2.0)
-            drawCalendar(at: iconOrigin, size: iconSize, strokeColor: fgColor, alert: alert)
+            drawLogoMark(at: iconOrigin, size: iconSize, tintColor: fgColor, template: template)
 
             if let dotColor {
-                let dotRect = NSRect(x: iconOrigin.x + iconSize - 4.2, y: iconOrigin.y + iconSize - 4.2, width: 5.5, height: 5.5)
+                let dotRect = NSRect(x: iconOrigin.x + iconSize - 4.0, y: iconOrigin.y + iconSize - 4.0, width: 5.2, height: 5.2)
                 dotColor.setFill()
+                NSBezierPath(ovalIn: dotRect).fill()
+            } else if alert {
+                let dotRect = NSRect(x: iconOrigin.x + iconSize - 3.6, y: iconOrigin.y + iconSize - 3.6, width: 4.6, height: 4.6)
+                fgColor.setFill()
                 NSBezierPath(ovalIn: dotRect).fill()
             }
 
@@ -91,44 +95,31 @@ enum MenuBarStatusRenderer {
         return image
     }
 
-    private static func drawCalendar(at origin: NSPoint, size: CGFloat, strokeColor: NSColor, alert: Bool) {
-        let s = size / 20.0
-        strokeColor.setStroke()
-        strokeColor.setFill()
+    private static func drawLogoMark(at origin: NSPoint, size: CGFloat, tintColor: NSColor, template: Bool) {
+        let targetRect = NSRect(x: origin.x, y: origin.y, width: size, height: size)
 
-        let rect = NSRect(
-            x: origin.x + 2.5 * s,
-            y: origin.y + 3.5 * s,
-            width: 15.0 * s,
-            height: 12.5 * s
-        )
-        let box = NSBezierPath(roundedRect: rect, xRadius: 3.0 * s, yRadius: 3.0 * s)
-        box.lineWidth = 1.65 * s
-        box.stroke()
+        if let src = CadenceLogoAsset.markImage {
+            if template {
+                src.draw(in: targetRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+                return
+            }
 
-        let lines = NSBezierPath()
-        lines.lineWidth = 1.65 * s
-        lines.lineCapStyle = .round
-        // Top lugs
-        lines.move(to: NSPoint(x: origin.x + 6.5 * s, y: origin.y + 15.0 * s))
-        lines.line(to: NSPoint(x: origin.x + 6.5 * s, y: origin.y + 17.5 * s))
-        lines.move(to: NSPoint(x: origin.x + 13.5 * s, y: origin.y + 15.0 * s))
-        lines.line(to: NSPoint(x: origin.x + 13.5 * s, y: origin.y + 17.5 * s))
-        // Header divider
-        lines.move(to: NSPoint(x: origin.x + 2.5 * s, y: origin.y + 11.8 * s))
-        lines.line(to: NSPoint(x: origin.x + 17.5 * s, y: origin.y + 11.8 * s))
-        lines.stroke()
+            // Render tinted silhouette for amber/red pill states
+            let tinted = NSImage(size: targetRect.size, flipped: false) { r in
+                src.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1.0)
+                tintColor.setFill()
+                r.fill(using: .sourceIn)
+                return true
+            }
+            tinted.draw(in: targetRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+            return
+        }
 
-        if alert {
-            let bang = NSBezierPath()
-            bang.lineWidth = 1.65 * s
-            bang.lineCapStyle = .round
-            bang.move(to: NSPoint(x: origin.x + 10.0 * s, y: origin.y + 7.4 * s))
-            bang.line(to: NSPoint(x: origin.x + 10.0 * s, y: origin.y + 9.8 * s))
-            bang.stroke()
-            NSBezierPath(ovalIn: NSRect(x: origin.x + 9.1 * s, y: origin.y + 5.0 * s, width: 1.8 * s, height: 1.8 * s)).fill()
-        } else {
-            NSBezierPath(ovalIn: NSRect(x: origin.x + 8.5 * s, y: origin.y + 6.2 * s, width: 3.0 * s, height: 3.0 * s)).fill()
+        // Fallback SF Symbol if asset is missing
+        if let sym = NSImage(systemSymbolName: "arrow.2.circlepath", accessibilityDescription: "Cadence") {
+            let cfg = NSImage.SymbolConfiguration(pointSize: size * 0.9, weight: .semibold)
+            let configured = sym.withSymbolConfiguration(cfg) ?? sym
+            configured.draw(in: targetRect, from: .zero, operation: .sourceOver, fraction: 1.0)
         }
     }
 }

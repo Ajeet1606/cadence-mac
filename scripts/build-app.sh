@@ -29,6 +29,12 @@ mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/Cadence"
 chmod +x "$APP_DIR/Contents/MacOS/Cadence"
 cp "$PROJECT_DIR/Sources/Cadence/Resources/Info.plist" "$APP_DIR/Contents/Info.plist"
+if [ -f "$PROJECT_DIR/Sources/Cadence/Resources/AppIcon.icns" ]; then
+    cp "$PROJECT_DIR/Sources/Cadence/Resources/AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
+fi
+if [ -f "$PROJECT_DIR/Sources/Cadence/Resources/logo-mark.png" ]; then
+    cp "$PROJECT_DIR/Sources/Cadence/Resources/logo-mark.png" "$APP_DIR/Contents/Resources/logo-mark.png"
+fi
 
 if command -v codesign >/dev/null 2>&1; then
     codesign --force --sign - "$APP_DIR"

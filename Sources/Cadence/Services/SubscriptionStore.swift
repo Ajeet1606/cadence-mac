@@ -48,6 +48,15 @@ final class SubscriptionStore: ObservableObject {
     @Published var selectedSubscriptionID: UUID?
     @Published var presentingSheet: SheetMode?
     @Published var showUrgentPopoverOnly: Bool = false
+    @Published var systemIsDark: Bool = UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
+
+    var resolvedColorScheme: ColorScheme {
+        switch settings.appearance {
+        case .system: return systemIsDark ? .dark : .light
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
 
     enum SheetMode: Identifiable {
         case add
@@ -202,22 +211,40 @@ final class SubscriptionStore: ObservableObject {
         }
     }
 
-    /// 6-month trend bars ending at the current month (live total for current month).
+    /// Real 6-month recurring spend calculated from each subscription's actual `startDate` and `renewalHistory`.
     var sixMonthTrend: [(month: String, amount: Double, isCurrent: Bool, isPrevious: Bool)] {
         let cal = Calendar.current
         let now = Date()
         let formatter = DateFormatter()
         formatter.dateFormat = "MMM"
-        let current = monthlyRecurringTotal
-        let factors: [Double] = [0.68, 0.68, 0.82, 0.82, 0.96, 1.0]
+
+        let currentMonthStart = cal.date(from: cal.dateComponents([.year, .month], from: now)) ?? now
 
         return (0..<6).compactMap { index in
             let offset = index - 5
-            guard let date = cal.date(byAdding: .month, value: offset, to: now) else { return nil }
-            let amount = max(current * factors[index], 0)
+            guard let monthStart = cal.date(byAdding: .month, value: offset, to: currentMonthStart),
+                  let monthEnd = cal.date(byAdding: .month, value: 1, to: monthStart) else {
+                return nil
+            }
+
+            let amount = subscriptions.reduce(0.0) { total, sub in
+                let subStart = cal.startOfDay(for: sub.startDate)
+                guard subStart < monthEnd else { return total }
+
+                if sub.status == .active {
+                    return total + sub.monthlyEquivalent
+                }
+
+                // For cancelled/expired subscriptions, count only months with recorded renewal history
+                let hadRenewalInMonth = sub.renewalHistory.contains { entry in
+                    entry.date >= monthStart && entry.date < monthEnd
+                }
+                return hadRenewalInMonth ? total + sub.monthlyEquivalent : total
+            }
+
             return (
-                month: formatter.string(from: date),
-                amount: amount,
+                month: formatter.string(from: monthStart),
+                amount: max(amount, 0),
                 isCurrent: index == 5,
                 isPrevious: index == 4
             )

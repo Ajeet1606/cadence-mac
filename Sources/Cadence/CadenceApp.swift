@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var dashboardWindow: NSWindow?
     private var eventMonitor: Any?
     private var cancellables = Set<AnyCancellable>()
+    private var themeObserver: NSObjectProtocol?
 
     let store = SubscriptionStore()
 
@@ -38,6 +39,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         setupMainMenu()
         setupStatusItem()
         setupPopover()
+
+        // React immediately when macOS switches between Light and Dark Mode
+        themeObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.store.systemIsDark = UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
+                if self.store.settings.appearance == .system {
+                    self.applyAppearance(.system)
+                }
+                self.updateStatusButton()
+            }
+        }
 
         // Keep menu bar icon synced with subscription/settings mutations
         store.$subscriptions
@@ -69,11 +86,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if let eventMonitor {
             NSEvent.removeMonitor(eventMonitor)
         }
+        if let themeObserver {
+            DistributedNotificationCenter.default().removeObserver(themeObserver)
+        }
     }
 
     // MARK: - Appearance
 
     private func applyAppearance(_ mode: AppearanceMode) {
+        store.systemIsDark = UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
+
         let nsAppearance: NSAppearance?
         switch mode {
         case .system: nsAppearance = nil
@@ -83,6 +105,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.appearance = nsAppearance
         dashboardWindow?.appearance = nsAppearance
         popover?.appearance = nsAppearance
+        popover?.contentViewController?.view.appearance = nsAppearance
+        dashboardWindow?.contentView?.appearance = nsAppearance
+
+        // Ensure open sheets & subviews redraw immediately when clearing override (Light/Dark -> System)
+        dashboardWindow?.sheets.forEach { $0.appearance = nsAppearance }
+        dashboardWindow?.contentView?.needsDisplay = true
+        dashboardWindow?.viewsNeedDisplay = true
+        dashboardWindow?.invalidateShadow()
+        popover?.contentViewController?.view.needsDisplay = true
+        updateStatusButton()
     }
 
     // MARK: - Main Menu (Keyboard shortcuts: Cmd+N, Cmd+,, Cmd+1..5, Cmd+W, Cmd+Q)

@@ -3,14 +3,6 @@ import SwiftUI
 struct MainDashboardView: View {
     @ObservedObject var store: SubscriptionStore
 
-    private var preferredScheme: ColorScheme? {
-        switch store.settings.appearance {
-        case .system: return nil
-        case .light: return .light
-        case .dark: return .dark
-        }
-    }
-
     var body: some View {
         HStack(spacing: 0) {
             sidebar
@@ -20,10 +12,10 @@ struct MainDashboardView: View {
                 .background(CadenceTheme.surface)
         }
         .background(CadenceTheme.surface)
-        .preferredColorScheme(preferredScheme)
+        .environment(\.colorScheme, store.resolvedColorScheme)
         .sheet(item: $store.presentingSheet) { mode in
             AddEditSubscriptionSheet(store: store, mode: mode)
-                .preferredColorScheme(preferredScheme)
+                .environment(\.colorScheme, store.resolvedColorScheme)
         }
     }
 

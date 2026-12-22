@@ -46,15 +46,7 @@ struct MenuBarPopoverView: View {
         }
         .frame(width: 388)
         .background(CadenceTheme.popoverBackground)
-        .preferredColorScheme(preferredScheme)
-    }
-
-    private var preferredScheme: ColorScheme? {
-        switch store.settings.appearance {
-        case .system: return nil
-        case .light: return .light
-        case .dark: return .dark
-        }
+        .environment(\.colorScheme, store.resolvedColorScheme)
     }
 
     // MARK: - Header

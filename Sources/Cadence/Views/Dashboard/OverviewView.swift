@@ -113,7 +113,8 @@ struct OverviewView: View {
                 Button {
                     store.activeDestination = .allSubscriptions
                 } label: {
-                    Text("View all \(store.activeSubscriptions.count) subscriptions →")
+                    let count = store.activeSubscriptions.count
+                    Text("View all \(count) subscription\(count == 1 ? "" : "s") →")
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(CadenceTheme.primary)
                 }
@@ -245,16 +246,19 @@ struct OverviewView: View {
             VStack(spacing: 8) {
                 HStack(alignment: .bottom, spacing: 16) {
                     ForEach(Array(trend.enumerated()), id: \.offset) { _, point in
-                        let ratio = max(CGFloat(point.amount / maxVal), 0.14)
+                        let hasSpend = point.amount > 0.005
+                        let barHeight: CGFloat = hasSpend ? max(CGFloat(point.amount / maxVal) * 92, 10) : 3
                         VStack(spacing: 8) {
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            RoundedRectangle(cornerRadius: hasSpend ? 4 : 1.5, style: .continuous)
                                 .fill(
-                                    point.isCurrent
-                                        ? CadenceTheme.primary
-                                        : (point.isPrevious ? CadenceTheme.secondaryContainer : CadenceTheme.containerHigh)
+                                    !hasSpend
+                                        ? CadenceTheme.outlineVariant.opacity(0.6)
+                                        : (point.isCurrent
+                                            ? CadenceTheme.primary
+                                            : (point.isPrevious ? CadenceTheme.secondaryContainer : CadenceTheme.containerHigh))
                                 )
                                 .frame(maxWidth: 38)
-                                .frame(height: 92 * ratio)
+                                .frame(height: barHeight)
                             Text(point.month)
                                 .font(.system(size: 11.5, weight: point.isCurrent ? .semibold : .medium))
                                 .foregroundStyle(point.isCurrent ? CadenceTheme.onSurface : CadenceTheme.onSurfaceVariant)

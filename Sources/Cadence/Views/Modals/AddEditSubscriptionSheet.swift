@@ -104,30 +104,35 @@ struct AddEditSubscriptionSheet: View {
                     }
                     .buttonStyle(.plain)
                     .popover(isPresented: $showIconPicker, arrowEdge: .bottom) {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 52))], spacing: 8) {
-                            ForEach(ServiceIconKey.allCases) { key in
-                                Button {
-                                    iconKey = key
-                                    manualIconChosen = true
-                                    showIconPicker = false
-                                } label: {
-                                    VStack(spacing: 4) {
-                                        ServiceLogoView(iconKey: key, category: category, containerSize: 32)
-                                        Text(key.label)
-                                            .font(.system(size: 10))
-                                            .foregroundStyle(CadenceTheme.onSurfaceVariant)
+                        ScrollView {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56))], spacing: 8) {
+                                ForEach(ServiceIconKey.allCases) { key in
+                                    Button {
+                                        iconKey = key
+                                        manualIconChosen = true
+                                        showIconPicker = false
+                                    } label: {
+                                        VStack(spacing: 4) {
+                                            ServiceLogoView(iconKey: key, category: category, containerSize: 32)
+                                            Text(key.label)
+                                                .font(.system(size: 10))
+                                                .foregroundStyle(CadenceTheme.onSurfaceVariant)
+                                                .lineLimit(1)
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(4)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 6)
+                                                .fill(iconKey == key ? CadenceTheme.primaryContainer : Color.clear)
+                                        )
                                     }
-                                    .padding(4)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .fill(iconKey == key ? CadenceTheme.primaryContainer : Color.clear)
-                                    )
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
                             }
+                            .padding(12)
                         }
-                        .padding(12)
-                        .frame(width: 300)
+                        .frame(width: 340, height: 270)
+                        .background(CadenceTheme.popoverBackground)
                     }
                 }
 

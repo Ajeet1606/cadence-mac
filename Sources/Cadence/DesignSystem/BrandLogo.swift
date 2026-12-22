@@ -100,6 +100,32 @@ struct ServiceLogoView: View {
             Image(systemName: "a.square.fill")
                 .font(.system(size: containerSize * 0.52, weight: .semibold))
                 .foregroundStyle(Color(red: 0.90, green: 0.14, blue: 0.10))
+        case .xTwitter:
+            XTwitterMark()
+        case .instagram:
+            InstagramVectorMark()
+        case .linkedin:
+            BadgeLetterMark(bg: Color(red: 0.039, green: 0.400, blue: 0.761), text: "in", isCircle: false, size: containerSize * 0.56)
+        case .reddit:
+            RedditVectorMark()
+        case .discord:
+            DiscordVectorMark()
+        case .telegram:
+            TelegramVectorMark()
+        case .whatsapp:
+            WhatsAppVectorMark()
+        case .snapchat:
+            SnapchatVectorMark()
+        case .tiktok:
+            TikTokVectorMark()
+        case .facebook:
+            BadgeLetterMark(bg: Color(red: 0.094, green: 0.467, blue: 0.949), text: "f", isCircle: true, size: containerSize * 0.56)
+        case .threads:
+            ThreadsVectorMark()
+        case .twitch:
+            TwitchVectorMark()
+        case .pinterest:
+            BadgeLetterMark(bg: Color(red: 0.902, green: 0.0, blue: 0.137), text: "P", isCircle: true, size: containerSize * 0.56)
         case .generic:
             Image(systemName: category.symbolName)
                 .font(.system(size: containerSize * 0.46, weight: .medium))
@@ -212,6 +238,266 @@ private struct YouTubeVectorMark: View {
             tri.addLine(to: CGPoint(x: w * 0.41, y: oy + h * 0.72))
             tri.closeSubpath()
             ctx.fill(tri, with: .color(.white))
+        }
+    }
+}
+
+// MARK: - Social Media & Messaging Vector Marks
+
+private struct BadgeLetterMark: View {
+    let bg: Color
+    let text: String
+    let isCircle: Bool
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            if isCircle {
+                Circle().fill(bg)
+            } else {
+                RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(bg)
+            }
+            Text(text)
+                .font(.system(size: size * (text.count > 1 ? 0.56 : 0.72), weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .offset(y: text == "f" ? size * 0.06 : 0)
+        }
+    }
+}
+
+private struct XTwitterMark: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(Color.black)
+            Canvas { ctx, size in
+                let s = min(size.width, size.height)
+                let p = s * 0.24
+                let w = s - p * 2
+                let stroke = StrokeStyle(lineWidth: max(s * 0.12, 1.5), lineCap: .round)
+                var path = Path()
+                path.move(to: CGPoint(x: p, y: p))
+                path.addLine(to: CGPoint(x: p + w, y: p + w))
+                path.move(to: CGPoint(x: p + w, y: p))
+                path.addLine(to: CGPoint(x: p, y: p + w))
+                ctx.stroke(path, with: .color(.white), style: stroke)
+            }
+        }
+    }
+}
+
+private struct InstagramVectorMark: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.99, green: 0.78, blue: 0.28),
+                            Color(red: 0.96, green: 0.31, blue: 0.29),
+                            Color(red: 0.76, green: 0.16, blue: 0.65),
+                            Color(red: 0.38, green: 0.24, blue: 0.85)
+                        ],
+                        startPoint: .bottomLeading,
+                        endPoint: .topTrailing
+                    )
+                )
+            GeometryReader { geo in
+                let s = min(geo.size.width, geo.size.height)
+                ZStack {
+                    RoundedRectangle(cornerRadius: s * 0.20, style: .continuous)
+                        .strokeBorder(.white, lineWidth: max(s * 0.085, 1.1))
+                        .frame(width: s * 0.66, height: s * 0.66)
+                    Circle()
+                        .strokeBorder(.white, lineWidth: max(s * 0.085, 1.1))
+                        .frame(width: s * 0.30, height: s * 0.30)
+                    Circle()
+                        .fill(.white)
+                        .frame(width: max(s * 0.10, 1.8), height: max(s * 0.10, 1.8))
+                        .offset(x: s * 0.18, y: -s * 0.18)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+}
+
+private struct RedditVectorMark: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(Color(red: 1.0, green: 0.27, blue: 0.0))
+            GeometryReader { geo in
+                let s = min(geo.size.width, geo.size.height)
+                ZStack {
+                    Capsule()
+                        .fill(.white)
+                        .frame(width: s * 0.62, height: s * 0.44)
+                        .offset(y: s * 0.05)
+                    Circle().fill(Color(red: 1.0, green: 0.27, blue: 0.0))
+                        .frame(width: s * 0.11, height: s * 0.11)
+                        .offset(x: -s * 0.13, y: s * 0.03)
+                    Circle().fill(Color(red: 1.0, green: 0.27, blue: 0.0))
+                        .frame(width: s * 0.11, height: s * 0.11)
+                        .offset(x: s * 0.13, y: s * 0.03)
+                    Circle().fill(.white)
+                        .frame(width: s * 0.11, height: s * 0.11)
+                        .offset(x: s * 0.18, y: -s * 0.24)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+}
+
+private struct DiscordVectorMark: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .fill(Color(red: 0.345, green: 0.396, blue: 0.949))
+            GeometryReader { geo in
+                let s = min(geo.size.width, geo.size.height)
+                ZStack {
+                    RoundedRectangle(cornerRadius: s * 0.22, style: .continuous)
+                        .fill(.white)
+                        .frame(width: s * 0.68, height: s * 0.44)
+                    Circle().fill(Color(red: 0.345, green: 0.396, blue: 0.949))
+                        .frame(width: s * 0.14, height: s * 0.14)
+                        .offset(x: -s * 0.13, y: s * 0.01)
+                    Circle().fill(Color(red: 0.345, green: 0.396, blue: 0.949))
+                        .frame(width: s * 0.14, height: s * 0.14)
+                        .offset(x: s * 0.13, y: s * 0.01)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+}
+
+private struct TelegramVectorMark: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(Color(red: 0.149, green: 0.647, blue: 0.894))
+            Image(systemName: "paperplane.fill")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.white)
+                .padding(3.5)
+                .offset(x: -0.5, y: 0.5)
+        }
+    }
+}
+
+private struct WhatsAppVectorMark: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(Color(red: 0.145, green: 0.827, blue: 0.400))
+            Image(systemName: "phone.fill")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.white)
+                .padding(4)
+        }
+    }
+}
+
+private struct SnapchatVectorMark: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .fill(Color(red: 1.0, green: 0.988, blue: 0.0))
+            GeometryReader { geo in
+                let s = min(geo.size.width, geo.size.height)
+                Path { p in
+                    p.move(to: CGPoint(x: s * 0.50, y: s * 0.22))
+                    p.addQuadCurve(to: CGPoint(x: s * 0.68, y: s * 0.44), control: CGPoint(x: s * 0.69, y: s * 0.22))
+                    p.addLine(to: CGPoint(x: s * 0.72, y: s * 0.64))
+                    p.addQuadCurve(to: CGPoint(x: s * 0.50, y: s * 0.76), control: CGPoint(x: s * 0.66, y: s * 0.76))
+                    p.addQuadCurve(to: CGPoint(x: s * 0.28, y: s * 0.64), control: CGPoint(x: s * 0.34, y: s * 0.76))
+                    p.addLine(to: CGPoint(x: s * 0.32, y: s * 0.44))
+                    p.addQuadCurve(to: CGPoint(x: s * 0.50, y: s * 0.22), control: CGPoint(x: s * 0.31, y: s * 0.22))
+                }
+                .fill(.white)
+                .overlay(
+                    Path { p in
+                        p.move(to: CGPoint(x: s * 0.50, y: s * 0.22))
+                        p.addQuadCurve(to: CGPoint(x: s * 0.68, y: s * 0.44), control: CGPoint(x: s * 0.69, y: s * 0.22))
+                        p.addLine(to: CGPoint(x: s * 0.72, y: s * 0.64))
+                        p.addQuadCurve(to: CGPoint(x: s * 0.50, y: s * 0.76), control: CGPoint(x: s * 0.66, y: s * 0.76))
+                        p.addQuadCurve(to: CGPoint(x: s * 0.28, y: s * 0.64), control: CGPoint(x: s * 0.34, y: s * 0.76))
+                        p.addLine(to: CGPoint(x: s * 0.32, y: s * 0.44))
+                        p.addQuadCurve(to: CGPoint(x: s * 0.50, y: s * 0.22), control: CGPoint(x: s * 0.31, y: s * 0.22))
+                    }
+                    .stroke(.black, lineWidth: max(s * 0.06, 1.0))
+                )
+            }
+        }
+    }
+}
+
+private struct TikTokVectorMark: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .fill(Color.black)
+            Image(systemName: "music.note")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Color(red: 0.145, green: 0.957, blue: 0.933))
+                .padding(3.8)
+                .offset(x: -0.9, y: -0.4)
+            Image(systemName: "music.note")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Color(red: 0.996, green: 0.173, blue: 0.333))
+                .padding(3.8)
+                .offset(x: 0.9, y: 0.4)
+            Image(systemName: "music.note")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.white)
+                .padding(3.8)
+        }
+    }
+}
+
+private struct ThreadsVectorMark: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .fill(Color.black)
+            Image(systemName: "at")
+                .resizable()
+                .scaledToFit()
+                .fontWeight(.bold)
+                .foregroundStyle(.white)
+                .padding(3.5)
+        }
+    }
+}
+
+private struct TwitchVectorMark: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .fill(Color(red: 0.569, green: 0.275, blue: 1.0))
+            GeometryReader { geo in
+                let s = min(geo.size.width, geo.size.height)
+                ZStack {
+                    RoundedRectangle(cornerRadius: s * 0.10, style: .continuous)
+                        .fill(.white)
+                        .frame(width: s * 0.54, height: s * 0.48)
+                        .offset(y: -s * 0.04)
+                    Rectangle()
+                        .fill(Color(red: 0.569, green: 0.275, blue: 1.0))
+                        .frame(width: max(s * 0.08, 1.3), height: s * 0.18)
+                        .offset(x: -s * 0.09, y: -s * 0.05)
+                    Rectangle()
+                        .fill(Color(red: 0.569, green: 0.275, blue: 1.0))
+                        .frame(width: max(s * 0.08, 1.3), height: s * 0.18)
+                        .offset(x: s * 0.09, y: -s * 0.05)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
     }
 }

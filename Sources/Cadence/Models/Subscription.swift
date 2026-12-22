@@ -172,6 +172,20 @@ enum ServiceIconKey: String, Codable, CaseIterable, Identifiable {
     case icloud
     case prime
     case adobe
+    // Social media & messaging
+    case xTwitter
+    case instagram
+    case linkedin
+    case reddit
+    case discord
+    case telegram
+    case whatsapp
+    case snapchat
+    case tiktok
+    case facebook
+    case threads
+    case twitch
+    case pinterest
     case generic
 
     var id: String { rawValue }
@@ -187,12 +201,25 @@ enum ServiceIconKey: String, Codable, CaseIterable, Identifiable {
         case .icloud: return "iCloud+"
         case .prime: return "Prime"
         case .adobe: return "Adobe"
+        case .xTwitter: return "X"
+        case .instagram: return "Instagram"
+        case .linkedin: return "LinkedIn"
+        case .reddit: return "Reddit"
+        case .discord: return "Discord"
+        case .telegram: return "Telegram"
+        case .whatsapp: return "WhatsApp"
+        case .snapchat: return "Snapchat"
+        case .tiktok: return "TikTok"
+        case .facebook: return "Facebook"
+        case .threads: return "Threads"
+        case .twitch: return "Twitch"
+        case .pinterest: return "Pinterest"
         case .generic: return "Default"
         }
     }
 
     static func suggest(for name: String) -> ServiceIconKey {
-        let lower = name.lowercased()
+        let lower = name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         if lower.contains("figma") { return .figma }
         if lower.contains("spotify") { return .spotify }
         if lower.contains("netflix") { return .netflix }
@@ -202,6 +229,19 @@ enum ServiceIconKey: String, Codable, CaseIterable, Identifiable {
         if lower.contains("icloud") || lower.contains("apple") { return .icloud }
         if lower.contains("prime") || lower.contains("amazon") { return .prime }
         if lower.contains("adobe") || lower.contains("photoshop") || lower.contains("creative cloud") { return .adobe }
+        if lower == "x" || lower.hasPrefix("x ") || lower.contains("twitter") || lower.contains("x premium") { return .xTwitter }
+        if lower.contains("instagram") || lower.contains("insta") { return .instagram }
+        if lower.contains("linkedin") { return .linkedin }
+        if lower.contains("reddit") { return .reddit }
+        if lower.contains("discord") || lower.contains("nitro") { return .discord }
+        if lower.contains("telegram") { return .telegram }
+        if lower.contains("whatsapp") { return .whatsapp }
+        if lower.contains("snapchat") || lower.contains("snap+") { return .snapchat }
+        if lower.contains("tiktok") || lower.contains("tik tok") { return .tiktok }
+        if lower.contains("facebook") || lower.contains("meta verified") { return .facebook }
+        if lower.contains("threads") { return .threads }
+        if lower.contains("twitch") { return .twitch }
+        if lower.contains("pinterest") { return .pinterest }
         return .generic
     }
 }

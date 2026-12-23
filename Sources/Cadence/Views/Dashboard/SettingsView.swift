@@ -382,7 +382,7 @@ struct SettingsView: View {
     private var aboutCard: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Cadence for macOS · Version 1.4.2")
+                Text("Cadence for macOS · Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.1")")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(CadenceTheme.onSurface)
                 Text("All subscription data is stored locally on your Mac. No cloud sync or telemetry.")
@@ -395,7 +395,7 @@ struct SettingsView: View {
                     showClearConfirm = true
                 }
                 .buttonStyle(CadenceSecondaryButtonStyle(compact: true))
-                Text("Build 2026.12")
+                Text("Build \(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1")")
                     .font(.system(size: 12, weight: .medium, design: .monospaced))
                     .foregroundStyle(CadenceTheme.onSurfaceVariant)
             }

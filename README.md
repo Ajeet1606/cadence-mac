@@ -24,7 +24,7 @@ Requires macOS 14+ and Swift 5.9+ (Command Line Tools or Xcode).
 # Launch the app
 open build/Cadence.app
 
-# Build a shareable drag-and-drop installer DMG (build/Cadence-1.4.2.dmg)
+# Build a shareable drag-and-drop installer DMG (build/Cadence-0.0.1.dmg)
 ./scripts/build-dmg.sh
 ```
 
